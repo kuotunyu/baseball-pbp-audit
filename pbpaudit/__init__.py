@@ -7,4 +7,4 @@ from .checks import (align_pitches, charged_strikeouts, check_sequence, coverage
 __all__ = ["align_pitches", "charged_strikeouts", "check_sequence", "coverage_gaps",
            "normalize_retrosheet", "normalize_statcast", "not_final_as_of", "pitch_counts",
            "resumed_games"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

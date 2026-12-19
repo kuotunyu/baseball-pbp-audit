@@ -56,7 +56,9 @@ class CheckSequence(unittest.TestCase):
 
     def test_after_terminal_and_unknown(self):
         self.assertIn("after_terminal", check_sequence("BBBBB", None, None))
-        self.assertEqual(check_sequence("BU", "10", "W"), ["unknown_code"])
+        self.assertEqual(check_sequence("BU", "10", "W"), ["unknown_pitch"])
+        self.assertEqual(check_sequence("BZ", "10", "W"), ["unknown_code"])
+        self.assertEqual(check_sequence("BUZ", "10", "W"), ["unknown_code"])
 
     def test_question_marks_skip_digits(self):
         self.assertEqual(check_sequence("CBFS", "?2", "K"), [])
@@ -145,7 +147,8 @@ class ReviewFixes(unittest.TestCase):
 
     def test_substitution_record_uses_count_after_pitches(self):
         self.assertEqual(check_sequence("CBBBS", "32", "NP"), [])
-        self.assertIn("count_mismatch", check_sequence("CBBBS", "22", "NP"))
+        self.assertEqual(check_sequence("CBBBS", "31", "NP"), [])     # older convention
+        self.assertIn("count_mismatch", check_sequence("CBBBS", "02", "NP"))
 
     def test_event_suffixes_and_bad_count(self):
         self.assertIn("walk_without_four_balls", check_sequence("BBB", "20", "W!"))

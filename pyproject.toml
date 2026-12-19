@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "baseball-pbp-audit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline checks for baseball play-by-play data: dropped games, pitch-by-pitch counts, cross-source alignment, suspended games and Rule 9.15(b) strikeouts"
 readme = "README.md"
 license = {text = "MIT"}

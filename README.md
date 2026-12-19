@@ -27,7 +27,7 @@ API data, and this package turns them into small checks you can run on data you 
 ## Contents
 
 - [Install](#install) · [What it checks](#what-it-checks) · [How it fits in your pipeline](#how-it-fits-in-your-pipeline) · [Quick start](#quick-start)
-- [Three ideas in three animations](#three-ideas-in-three-animations) · [Why these checks](#why-these-checks) · [How it was tested](#how-it-was-tested) · [Citing](#citing) · [License and data notices](#license-and-data-notices)
+- [Three ideas in three animations](#three-ideas-in-three-animations) · [Reading the flags](#reading-the-flags) · [Why these checks](#why-these-checks) · [How it was tested](#how-it-was-tested) · [Citing](#citing) · [License and data notices](#license-and-data-notices)
 
 ## Install
 
@@ -42,7 +42,7 @@ The import name is `pbpaudit`. Python 3.10+, standard library only.
 | Check | Function | Input | Flags |
 |---|---|---|---|
 | **C1 Dropped games** | `coverage_gaps(expected, parsed, features)` | game ids you expected, game ids your parser produced, optional feature sets such as extra-inning games | `missing`, `unexpected`, `feature_<name>` when the gap lines up with one kind of game |
-| **C2 Pitch-by-pitch counts** | `pitch_counts(seq)`, `check_sequence(seq, count, event)` | a Retrosheet pitch sequence, the record's count field and event | `unknown_code`, `after_terminal`, `count_mismatch`, `walk_without_four_balls`, `strikeout_without_three_strikes` (event checks cover walks and strikeouts only) |
+| **C2 Pitch-by-pitch counts** | `pitch_counts(seq)`, `check_sequence(seq, count, event)` | a Retrosheet pitch sequence, the record's count field and event | `unknown_pitch` (Retrosheet `U`), `unknown_code`, `after_terminal`, `count_mismatch`, `walk_without_four_balls`, `strikeout_without_three_strikes` (event checks cover walks and strikeouts only) |
 | **C3 Cross-source alignment** | `align_pitches(a, b)` with `normalize_retrosheet`, `normalize_statcast` | one plate appearance from two sources | `hidden_misalignment` (same final count, different middle), `length_mismatch` (expected when one source records `A`, `V` or `N` and the other has no row for them) |
 | **C4 Suspended games** | `resumed_games(schedule)`, `not_final_as_of(schedule, day)` | a Stats API `schedule` response | days late, `crosses_week`, `crosses_month`; games not final on a given day |
 | **C5 Rule 9.15(b) strikeouts** | `charged_strikeouts(play_by_play)` | a Stats API `game/{pk}/playByPlay` response | `charged_differs`: a pinch hitter who entered with two strikes struck out, and the strikeout belongs to the replaced batter |
@@ -97,7 +97,7 @@ real event files and then checked it on a season we had not used (see [How it wa
 ```mermaid
 flowchart TD
     A["pitch sequence + count field"] --> N{"substitution record (event NP)?"}
-    N -- yes --> U0["compare with the count after every listed pitch<br/>e.g. NP after CBBBS: count 32"]
+    N -- yes --> U0["accept the count after every listed pitch,<br/>or (older seasons) the count before the last pitch<br/>e.g. NP after CBBBS: count 32 or 31"]
     N -- no --> B{"did the plate appearance end on a pitch?<br/>(ball four, strike three, HBP, in play)"}
     B -- yes --> T["compare with the count before that pitch<br/>e.g. K on CSS+3: count 02"]
     B -- no --> L{"does the sequence end on a pitch code?"}
@@ -150,6 +150,10 @@ Rendered with [Manim](https://www.manim.community/) from [`docs/animations/scene
 
 To re-render: `pip install manim`, then `manim -qm docs/animations/scenes.py SuspendedGame`.
 
+## Reading the flags
+
+A flag means the record disagrees with itself, not that the record is wrong. In Retrosheet files, most such disagreements are real events: an umpire awards a walk on three balls, or a batter stays at the plate after ball four, and the file says so in a `com` record next to the play. Before treating a flag as an error, read the comments around the record and check Retrosheet's [Pitch Count Mistakes](https://www.retrosheet.org/PitchCountMistakes.htm) page. `unknown_pitch` is not an error at all: Retrosheet uses `U` when the type of a pitch is not known.
+
 ## Why these checks
 
 Each check comes from a case we worked through ourselves. Counts below are from our own audits;
@@ -165,6 +169,7 @@ the inputs are not included here.
 
 - **Two test suites.** 27 tests written with the implementation, and 72 black-box tests written by a separate author from the written specification only, without seeing the code (3 of them were later completed by us once the specification settled the cases they had left open). Questions the black-box author raised about the specification exposed two real bugs, both fixed before release: the count compared at the wrong pitch when a code followed strike three, and a pinch runner taken for a pinch hitter. An independent pre-release review found three more (substitution records, two pinch hitters in one plate appearance, and a resumption that was never played), also fixed and tested.
 - **Real data, kept local.** The count rule was worked out on two Retrosheet home-team files, then checked on the full 2019 season, which we had not looked at: 222,052 play records (30,025 of them substitution records) produced 41 flags (0.02%). Every flagged record we inspected was one whose own sequence, count field and event disagree, for example four balls followed by a ball in play. Swapping `A` and `V` in the 43 records of one 2024 home-team file that contain them flagged all 43.
+- **Every season from 1988 to 2025.** 7,905,892 play records (6,945,805 with a pitch sequence). The first run, with 0.1.0, flagged 888 records. 707 of them were Retrosheet's `U` (an unknown pitch), which 0.2.0 reports as `unknown_pitch` instead of `unknown_code`, and 55 were substitution records written in an older count convention, which 0.2.0 accepts. With 0.2.0, 833 records are flagged: 707 `unknown_pitch`, 81 substitution records whose count fits neither convention, and 45 regular play records whose sequence, count and event disagree. Reading those 45 by hand: 42 have a `com` record next to them explaining what happened (an umpire who lost track of the count), 2 are listed on Retrosheet's [Pitch Count Mistakes](https://www.retrosheet.org/PitchCountMistakes.htm) page, and 1 looked like a coding error and was [reported](https://github.com/chadwickbureau/retrosheet/issues/36).
 - CI runs the tests and the example on Python 3.10 to 3.14.
 
 ## Citing

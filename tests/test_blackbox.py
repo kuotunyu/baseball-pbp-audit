@@ -271,7 +271,7 @@ class TestPitchCounts(unittest.TestCase):
 
 class TestCheckSequence(unittest.TestCase):
     def test_unknown_code_flag(self) -> None:
-        self.assertIn("unknown_code", check_sequence("BU"))
+        self.assertIn("unknown_pitch", check_sequence("BU"))  # 0.2.0: U is a known code for an unknown pitch
         self.assertIn("unknown_code", check_sequence("BZ"))
 
     def test_after_terminal_four_balls(self) -> None:

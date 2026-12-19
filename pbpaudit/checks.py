@@ -70,7 +70,10 @@ def check_sequence(sequence, count=None, event=None):
     """
     rows = pitch_counts(sequence)
     if rows is None:
-        return ["unknown_code"]
+        letters = {c for c in (sequence or "") if c.isalpha()}
+        # U is Retrosheet's own code for an unknown pitch: the count cannot be rebuilt, but the
+        # record is not wrong. Anything else is a letter outside the code list.
+        return ["unknown_code"] if letters - _KNOWN - {"U"} else ["unknown_pitch"]
     flags = []
     balls = strikes = 0
     ended = False
@@ -94,14 +97,18 @@ def check_sequence(sequence, count=None, event=None):
         # every listed pitch when it ends on a marker such as a pickoff throw ("B1"), unless
         # the plate appearance already ended on a pitch (a catcher throw after strike three).
         tail = sequence.rstrip()[-1:]
-        if event == "NP":            # substitution record: count after every listed pitch
-            at_event = (balls, strikes)
+        if event == "NP":
+            # Substitution records: recent seasons give the count after every listed pitch;
+            # some older ones give the count before the last pitch. Accept either.
+            candidates = [(balls, strikes), event_row[1:3]]
         else:
-            at_event = event_row[1:3] if (ended or tail.isalpha()) else (balls, strikes)
-        for want, have in zip(count, at_event):
-            if want in "0123456789" and int(want) != have:
-                flags.append("count_mismatch")
-                break
+            candidates = [event_row[1:3] if (ended or tail.isalpha()) else (balls, strikes)]
+
+        def agrees(at_event):
+            return all(int(w) == h for w, h in zip(count, at_event) if w in "0123456789")
+
+        if not any(agrees(c) for c in candidates):
+            flags.append("count_mismatch")
     if event and rows:
         head = event.split("/")[0].split(".")[0].rstrip("!#?")
         base = head.split("+")[0]
