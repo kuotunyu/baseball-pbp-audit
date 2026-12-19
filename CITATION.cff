@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "baseball-pbp-audit: offline checks for baseball play-by-play data"
+authors:
+  - name: "The baseball-pbp-audit authors"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/kuotunyu/baseball-pbp-audit"
+keywords:
+  - baseball
+  - retrosheet
+  - statcast
+  - play-by-play
+  - data quality
