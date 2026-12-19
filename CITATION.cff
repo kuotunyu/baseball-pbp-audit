@@ -3,7 +3,10 @@ message: "If you use this software, please cite it as below."
 title: "baseball-pbp-audit: offline checks for baseball play-by-play data"
 authors:
   - name: "The baseball-pbp-audit authors"
+type: software
 version: 0.1.0
+doi: 10.5281/zenodo.25424748
+date-released: 2026-12-20
 license: MIT
 repository-code: "https://github.com/kuotunyu/baseball-pbp-audit"
 keywords:

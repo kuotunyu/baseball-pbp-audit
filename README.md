@@ -11,6 +11,7 @@
   <img alt="python" src="https://img.shields.io/badge/python-3.10%E2%80%933.14-blue">
   <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <a href="https://doi.org/10.5281/zenodo.25424748"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25424748.svg"></a>
 </p>
 
 <p align="center">
@@ -26,7 +27,7 @@ API data, and this package turns them into small checks you can run on data you 
 ## Contents
 
 - [Install](#install) · [What it checks](#what-it-checks) · [How it fits in your pipeline](#how-it-fits-in-your-pipeline) · [Quick start](#quick-start)
-- [Three ideas in three animations](#three-ideas-in-three-animations) · [Why these checks](#why-these-checks) · [How it was tested](#how-it-was-tested) · [License and data notices](#license-and-data-notices)
+- [Three ideas in three animations](#three-ideas-in-three-animations) · [Why these checks](#why-these-checks) · [How it was tested](#how-it-was-tested) · [Citing](#citing) · [License and data notices](#license-and-data-notices)
 
 ## Install
 
@@ -165,6 +166,12 @@ the inputs are not included here.
 - **Two test suites.** 27 tests written with the implementation, and 72 black-box tests written by a separate author from the written specification only, without seeing the code (3 of them were later completed by us once the specification settled the cases they had left open). Questions the black-box author raised about the specification exposed two real bugs, both fixed before release: the count compared at the wrong pitch when a code followed strike three, and a pinch runner taken for a pinch hitter. An independent pre-release review found three more (substitution records, two pinch hitters in one plate appearance, and a resumption that was never played), also fixed and tested.
 - **Real data, kept local.** The count rule was worked out on two Retrosheet home-team files, then checked on the full 2019 season, which we had not looked at: 222,052 play records (30,025 of them substitution records) produced 41 flags (0.02%). Every flagged record we inspected was one whose own sequence, count field and event disagree, for example four balls followed by a ball in play. Swapping `A` and `V` in the 43 records of one 2024 home-team file that contain them flagged all 43.
 - CI runs the tests and the example on Python 3.10 to 3.14.
+
+## Citing
+
+If these checks help your work, please cite the archived software:
+[doi.org/10.5281/zenodo.25424748](https://doi.org/10.5281/zenodo.25424748) (all versions; each release also has its own DOI).
+`CITATION.cff` in this repository gives the same metadata.
 
 ## License and data notices
 
